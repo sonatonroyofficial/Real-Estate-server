@@ -1,0 +1,38 @@
+[
+    {
+        "name": "Luxury",
+        "slug": "luxury",
+        "image": "/images/category_luxury.png",
+        "icon": "diamond"
+    },
+    {
+        "name": "Apartment",
+        "slug": "apartment",
+        "image": "/images/category_apartment.png",
+        "icon": "building"
+    },
+    {
+        "name": "House",
+        "slug": "house",
+        "image": "/images/category_house.png",
+        "icon": "home"
+    },
+    {
+        "name": "Villa",
+        "slug": "villa",
+        "image": "/images/category_villa.png",
+        "icon": "sun"
+    },
+    {
+        "name": "Studio",
+        "slug": "studio",
+        "image": "/images/category_luxury.png",
+        "icon": "monitor"
+    },
+    {
+        "name": "Office",
+        "slug": "office",
+        "image": "/images/category_apartment.png",
+        "icon": "briefcase"
+    }
+]

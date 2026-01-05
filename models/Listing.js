@@ -1,44 +1,54 @@
 const mongoose = require('mongoose');
 
 const listingSchema = new mongoose.Schema({
+    id: { type: Number }, // Original ID from imported data
     title: {
         type: String,
         required: true,
         trim: true
     },
     description: {
-        type: String,
-        required: true
+        type: String
     },
     location: {
         type: String,
         required: true,
-        index: true // For easier searching
+        index: true
     },
     price: {
         type: Number,
         required: true,
         min: 0
     },
-    currency: {
-        type: String,
-        default: 'USD'
+    image: {
+        type: String // Single image URL as per new data
+    },
+    images: {
+        type: [String] // Keep for backward compatibility or future expansion
     },
     category: {
         type: String,
         required: true,
-        enum: ['Apartment', 'House', 'Villa', 'Condo', 'Office', 'Land'],
         index: true
     },
     status: {
         type: String,
-        enum: ['Available', 'Sold', 'Rented', 'Pending'],
         default: 'Available',
         index: true
     },
-    images: {
-        type: [String], // Array of image URLs
-        validate: [arrayLimit, '{PATH} exceeds the limit of 10']
+    type: {
+        type: String,
+        required: true // 'sale' or 'rent'
+    },
+    agent: {
+        type: String // Changed to String to match imported data
+    },
+    rating: {
+        type: Number,
+        default: 0
+    },
+    date: {
+        type: String // As per data "Jan 15, 2024"
     },
     features: {
         bedrooms: { type: Number, default: 0 },
@@ -46,32 +56,14 @@ const listingSchema = new mongoose.Schema({
         sqft: { type: Number, default: 0 },
         parking: { type: Boolean, default: false },
         furnished: { type: Boolean, default: false }
-    },
-    agent: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'User',
-        required: true
-    },
-    rating: {
-        type: Number,
-        default: 0,
-        min: 0,
-        max: 5
-    },
-    totalReviews: {
-        type: Number,
-        default: 0
     }
 }, {
-    timestamps: true
+    timestamps: true,
+    collection: 'Properties' // Explicitly set collection name to match Atlas
 });
 
-function arrayLimit(val) {
-    return val.length <= 10;
-}
-
 // Text index for search functionality
-listingSchema.index({ title: 'text', description: 'text', location: 'text' });
+listingSchema.index({ title: 'text', location: 'text' });
 
 const Listing = mongoose.model('Listing', listingSchema);
 module.exports = Listing;

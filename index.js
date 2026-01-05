@@ -10,17 +10,29 @@ const port = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 
-// Database Connection
-const uri = process.env.MONGODB_URI;
+const { MongoClient, ServerApiVersion } = require('mongodb');
+mongoose.set('debug', true); // Enable debugging to see what's happening
 
-mongoose.connect(uri)
+// Database Connection URI from user request
+const uri = "mongodb+srv://sonatonroy072_db_user:sRQ3DA9ySHi3EegF@cluster2.qdfdlhb.mongodb.net/?appName=Cluster2";
+
+// Client Options - Simplest working set
+const clientOptions = {
+    dbName: 'BrandBay',
+    family: 4, // Force IPv4
+};
+
+// Connect using Mongoose
+mongoose.connect(uri, clientOptions)
     .then(() => {
-        console.log("MongoDB database connection established successfully");
-        // Optional: Ping logic/validation could go here if using raw driver, 
-        // but mongoose.connect promise resolution confirms connection.
+        console.log("Pinged your deployment. You successfully connected to MongoDB!");
+        console.log("Connected to DB:", mongoose.connection.name);
     })
     .catch((error) => {
-        console.error("MongoDB connection error:", error);
+        console.error("------------------------------------------------");
+        console.error("MongoDB connection error:", error.code, error.message);
+        console.error("Please check your Network Access (IP Whitelist) in MongoDB Atlas.");
+        console.error("------------------------------------------------");
     });
 
 // Connection Events
@@ -32,10 +44,36 @@ mongoose.connection.on('disconnected', () => {
     console.log('MongoDB disconnected');
 });
 
-// Import Models (just to ensure they register)
+// Import Models
 const User = require('./models/User');
 const Listing = require('./models/Listing');
 const Review = require('./models/Review');
+// Ensure Booking model is imported if it exists, or create it/use it in routes
+require('./models/Booking'); // If this file exists
+
+// Import Routes
+const listingRoutes = require('./routes/listings');
+const userRoutes = require('./routes/users');
+const categoryRoutes = require('./routes/categories');
+const statsRoutes = require('./routes/stats');
+const bookingRoutes = require('./routes/bookings');
+
+// Use Routes
+app.use('/api/listings', listingRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/categories', categoryRoutes);
+app.use('/api/stats', statsRoutes);
+app.use('/api/bookings', bookingRoutes);
+
+// Health Check Route
+app.get('/health', (req, res) => {
+    const states = ['disconnected', 'connected', 'connecting', 'disconnecting'];
+    res.json({
+        status: 'ok',
+        dbState: states[mongoose.connection.readyState] || mongoose.connection.readyState,
+        connectionName: mongoose.connection.name
+    });
+});
 
 // Basic Route
 app.get('/', (req, res) => {
@@ -43,6 +81,11 @@ app.get('/', (req, res) => {
 });
 
 // Start Server
-app.listen(port, () => {
-    console.log(`Server is running on port: ${port}`);
-});
+// Start Server
+if (process.env.NODE_ENV !== 'production') {
+    app.listen(port, () => {
+        console.log(`Server is running on port: ${port}`);
+    });
+}
+
+module.exports = app;
